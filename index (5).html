@@ -1,311 +1,339 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <title>جرد الحسابات</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>نظام الحوالات المالية - متصل بـ Firebase</title>
   <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      background: linear-gradient(to bottom, #f0f4f8, #e2ecf2);
-      margin: 0;
-      padding: 20px;
-      color: #333;
-    }
-
-    h1, h2 {
-      text-align: center;
-      color: #2c3e50;
-    }
-
-    .box {
-      background: #ffffff;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-      padding: 20px;
-      margin: 20px auto;
-      max-width: 800px;
-    }
-
-    .btn {
-      padding: 10px 20px;
-      background: #3498db;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      font-weight: bold;
-      transition: background 0.3s;
-    }
-
-    .btn:hover {
-      background: #2980b9;
-    }
-
-    .btn-danger {
-      background: #e74c3c;
-      margin-top: 20px;
-    }
-
-    .btn-danger:hover {
-      background: #c0392b;
-    }
-
-    .input, select {
-      padding: 10px;
-      margin: 5px 0;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      width: 150px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
-    }
-
-    th {
-      background-color: #2980b9;
-      color: white;
-      padding: 10px;
-    }
-
-    td {
-      border-bottom: 1px solid #eee;
-      padding: 10px;
-      background-color: #fafafa;
-    }
-
-    tr:nth-child(even) td {
-      background-color: #f0f8ff;
-    }
-
-    .total-box {
-      max-width: 800px;
-      margin: 30px auto;
-      background: #ecf0f1;
-      padding: 20px;
-      border-radius: 10px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .total-box p {
-      font-size: 1.1em;
-      margin: 8px 0;
-    }
-
-    .total-box strong {
-      font-size: 1.3em;
-      color: #27ae60;
-    }
-
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .input, select {
-        width: 100%;
-      }
-
-      .form-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .btn {
-        width: 100%;
-      }
-    }
-
-    /* نافذة منبثقة */
-    #confirmBox {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-    }
-
-    #confirmBox .content {
-      background: #fff;
-      padding: 30px;
-      border-radius: 10px;
-      text-align: center;
-      width: 300px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.3);
-      font-size: 16px;
-    }
-
-    #confirmBox .content h3 {
-      color: #e74c3c;
-      margin-bottom: 20px;
-    }
-
-    #confirmBox .content button {
-      margin: 10px;
-    }
+    :root{ --primary:#6c5ce7; --primary-dark:#5a4dcf; --good:#27ae60; --bad:#e74c3c; --muted:#666; }
+    body{font-family: "Cairo", Arial, sans-serif; background:#f0f2f5; margin:0; padding:16px; direction:rtl;color:#222;}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,var(--primary),#6dd5fa);color:white;padding:12px;border-radius:10px;margin-bottom:12px;}
+    header .brand{display:flex;align-items:center;gap:12px;}
+    header img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.18);}
+    header .profile-info{display:flex;flex-direction:column;align-items:flex-end;}
+    .container{max-width:980px;margin:0 auto;}
+    .card{background:white;padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06);margin-bottom:12px;}
+    label{display:block;margin-bottom:6px;font-weight:600;}
+    input,select{width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;margin-bottom:8px;}
+    button{padding:8px 12px;border-radius:8px;border:none;background:var(--primary);color:white;cursor:pointer;}
+    button.secondary{background:#ccc;color:#222;}
+    table{width:100%;border-collapse:collapse;margin-top:10px;}
+    th,td{border:1px solid #eee;padding:8px;text-align:center;font-size:14px;}
+    th{background:#fafafa;}
+    .hidden{display:none;}
+    .small-muted{color:var(--muted);font-size:13px;}
+    .status-pending{background:#f7ca18;color:#222;padding:6px 10px;border-radius:12px;display:inline-block;}
+    .status-approved{background:var(--good);color:white;padding:6px 10px;border-radius:12px;display:inline-block;}
+    .status-rejected{background:var(--bad);color:white;padding:6px 10px;border-radius:12px;display:inline-block;}
+    .balance-badge{background:gold;color:#222;padding:6px 12px;border-radius:20px;font-weight:700;}
+    @media (max-width:720px){ header{flex-direction:column;align-items:flex-start;} }
   </style>
 </head>
 <body>
+  <div class="container">
 
-  <h1>جرد الحسابات المالية</h1>
+    <!-- HEADER -->
+    <header id="topBar" class="hidden">
+      <div class="brand">
+        <h2 style="margin:0">💸 نظام الحوالات المالية</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img id="topProfileImg" src="https://i.imgur.com/placeholder.png" alt="profile">
+        <div class="profile-info">
+          <strong id="topProfileName">مستخدم</strong>
+          <div class="small-muted">كود: <span id="topProfileCode">------</span></div>
+        </div>
+        <div class="balance-badge">الرصيد: <span id="displayBalance">0.00</span>$</div>
+      </div>
+    </header>
 
-  <div class="box">
-    <h2>الرصيد الحالي: <span id="balance">0</span> ج</h2>
-    <div class="form-row">
-      <input type="number" id="addAmount" class="input" placeholder="مبلغ الإضافة">
-      <button onclick="addFunds()" class="btn">إضافة مبلغ</button>
+    <!-- AUTH CARD -->
+    <div id="authCard" class="card">
+      <h3>تسجيل الدخول / إنشاء حساب</h3>
+      <label>البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" placeholder="email@example.com">
+      <label>كلمة المرور</label>
+      <input id="loginPassword" type="password" placeholder="********">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="loginBtn">تسجيل الدخول</button>
+        <button type="button" id="signupBtn" class="secondary">إنشاء حساب جديد</button>
+      </div>
+      <p class="small-muted" style="margin-top:8px">ملاحظة: فعِّل Email/Password في Firebase Console إذا لم يكن مفعلًا.</p>
     </div>
-  </div>
 
-  <div class="box">
-    <h2>عملية شراء / صرف</h2>
-    <div class="form-row">
-      <select id="category">
-        <option value="منزلي">منزلي</option>
-        <option value="تجاري">تجاري</option>
-        <option value="صناعي">صناعي</option>
-      </select>
-      <input type="number" id="expenseAmount" class="input" placeholder="المبلغ">
-      <input type="text" id="note" class="input" placeholder="ملاحظة (اختياري)">
-      <button onclick="addExpense()" class="btn">إضافة عملية</button>
+    <!-- USER PANEL -->
+    <div id="userCard" class="card hidden">
+      <h3>طلب حوالة جديدة</h3>
+      <form id="transferForm">
+        <label>اسم المرسل</label>
+        <input id="senderName" type="text" disabled>
+
+        <label>اسم المستلم</label>
+        <input id="receiverName" type="text" required>
+
+        <label>مكان الإقامة</label>
+        <select id="location">
+          <option value="داخل سوريا">داخل سوريا</option>
+          <option value="خارج سوريا">خارج سوريا</option>
+        </select>
+
+        <label>المدينة</label>
+        <input id="city" type="text" required>
+
+        <label>المنطقة</label>
+        <input id="area" type="text" required>
+
+        <label>المبلغ ($)</label>
+        <input id="amount" type="number" step="0.01" min="0.01" required>
+
+        <div style="display:flex;gap:8px;">
+          <button type="submit">طلب الحوالة</button>
+          <button type="button" id="viewMyTransfersBtn" class="secondary">عرض سجل الحوالات</button>
+        </div>
+      </form>
+
+      <h4 style="margin-top:12px">📜 سجل حوالاتك</h4>
+      <div style="overflow:auto;max-height:300px;">
+        <table>
+          <thead>
+            <tr><th>المستلم</th><th>المكان</th><th>المدينة</th><th>المنطقة</th><th>المبلغ</th><th>الحالة</th><th>تاريخ</th></tr>
+          </thead>
+          <tbody id="userTransfers"></tbody>
+        </table>
+      </div>
     </div>
-  </div>
 
-  <div class="box">
-    <h2>العمليات المنزلية</h2>
-    <table id="homeTable">
-      <tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr>
-    </table>
-  </div>
-
-  <div class="box">
-    <h2>العمليات التجارية</h2>
-    <table id="businessTable">
-      <tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr>
-    </table>
-  </div>
-
-  <div class="box">
-    <h2>العمليات الصناعية</h2>
-    <table id="industryTable">
-      <tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr>
-    </table>
-  </div>
-
-  <div class="total-box">
-    <h2>إحصائيات الحساب</h2>
-    <p>إجمالي الإضافات: <span id="totalAdded">0</span> ج</p>
-    <p>إجمالي الصرف المنزلي: <span id="homeTotal">0</span> ج</p>
-    <p>إجمالي الصرف التجاري: <span id="businessTotal">0</span> ج</p>
-    <p>إجمالي الصرف الصناعي: <span id="industryTotal">0</span> ج</p>
-    <p><strong>الرصيد المتبقي: <span id="balanceFinal">0</span> ج</strong></p>
-    <button onclick="showConfirmBox()" class="btn btn-danger">تصفير جميع البيانات</button>
-  </div>
-
-  <!-- نافذة التأكيد -->
-  <div id="confirmBox">
-    <div class="content">
-      <h3>تحذير!</h3>
-      <p>هل أنت متأكد أنك تريد تصفير كل البيانات؟</p>
-      <button onclick="clearAll()" class="btn btn-danger">نعم، امسح الكل</button>
-      <button onclick="hideConfirmBox()" class="btn">إلغاء</button>
+    <!-- ADMIN PANEL -->
+    <div id="adminCard" class="card hidden">
+      <h3>لوحة الإدارة (المسؤول)</h3>
+      <div style="overflow:auto;max-height:420px;">
+        <table>
+          <thead>
+            <tr><th>المرسل</th><th>المستلم</th><th>المكان</th><th>المدينة</th><th>المنطقة</th><th>المبلغ</th><th>الحالة</th><th>الإجراء</th><th>تاريخ</th></tr>
+          </thead>
+          <tbody id="adminTransfers"></tbody>
+        </table>
+      </div>
     </div>
+
   </div>
 
-  <script>
-    let balance = 0;
-    let totalAdded = 0;
-    let stats = { منزلي: 0, تجاري: 0, صناعي: 0 };
+  <!-- Firebase modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, addDoc, updateDoc, query, where, orderBy, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    function updateUI() {
-      document.getElementById('balance').textContent = balance.toFixed(2);
-      document.getElementById('totalAdded').textContent = totalAdded.toFixed(2);
-      document.getElementById('homeTotal').textContent = stats["منزلي"].toFixed(2);
-      document.getElementById('businessTotal').textContent = stats["تجاري"].toFixed(2);
-      document.getElementById('industryTotal').textContent = stats["صناعي"].toFixed(2);
-      document.getElementById('balanceFinal').textContent = balance.toFixed(2);
-    }
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPcyxpHRuLx9T2CO4LJ-n9jaqAynUjvqw",
+      authDomain: "xix5-a119a.firebaseapp.com",
+      projectId: "xix5-a119a",
+      storageBucket: "xix5-a119a.appspot.com",
+      messagingSenderId: "332265425367",
+      appId: "1:332265425367:web:0a95e71d8bd0058503a392",
+      measurementId: "G-RLK4PXMV7P"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const adminEmail = "uusu.06@gmail.com";
 
-    function saveData() {
-      const data = {
-        balance, totalAdded, stats,
-        homeTable: document.getElementById("homeTable").innerHTML,
-        businessTable: document.getElementById("businessTable").innerHTML,
-        industryTable: document.getElementById("industryTable").innerHTML
-      };
-      localStorage.setItem("accountData", JSON.stringify(data));
-    }
+    // DOM elements
+    const topBar = document.getElementById("topBar");
+    const topProfileImg = document.getElementById("topProfileImg");
+    const topProfileName = document.getElementById("topProfileName");
+    const topProfileCode = document.getElementById("topProfileCode");
+    const displayBalance = document.getElementById("displayBalance");
 
-    function loadData() {
-      const saved = JSON.parse(localStorage.getItem("accountData"));
-      if (saved) {
-        balance = saved.balance;
-        totalAdded = saved.totalAdded;
-        stats = saved.stats;
-        document.getElementById("homeTable").innerHTML = saved.homeTable;
-        document.getElementById("businessTable").innerHTML = saved.businessTable;
-        document.getElementById("industryTable").innerHTML = saved.industryTable;
-      }
-    }
+    const authCard = document.getElementById("authCard");
+    const userCard = document.getElementById("userCard");
+    const adminCard = document.getElementById("adminCard");
 
-    function addFunds() {
-      const val = parseFloat(document.getElementById('addAmount').value);
-      if (!isNaN(val) && val > 0) {
-        balance += val;
-        totalAdded += val;
-        document.getElementById('addAmount').value = "";
-        updateUI();
-        saveData();
-      }
-    }
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const loginEmailInput = document.getElementById("loginEmail");
+    const loginPasswordInput = document.getElementById("loginPassword");
+    const senderNameInput = document.getElementById("senderName");
+    const transferForm = document.getElementById("transferForm");
+    const userTransfersTbody = document.getElementById("userTransfers");
+    const adminTransfersTbody = document.getElementById("adminTransfers");
 
-    function addExpense() {
-      const category = document.getElementById('category').value;
-      const amount = parseFloat(document.getElementById('expenseAmount').value);
-      const note = document.getElementById('note').value || '-';
-      const date = new Date().toLocaleString();
+    loginBtn.addEventListener("click", async () => {
+      const email = loginEmailInput.value.trim();
+      const pass = loginPasswordInput.value;
+      if(!email || !pass){ alert("أدخل البريد وكلمة المرور."); return; }
+      try{
+        await signInWithEmailAndPassword(auth,email,pass);
+      } catch(e){ alert("خطأ تسجيل الدخول: "+e.message); }
+    });
 
-      if (!isNaN(amount) && amount > 0 && balance >= amount) {
-        balance -= amount;
-        stats[category] += amount;
-        const row = `<tr><td>${date}</td><td>${amount.toFixed(2)}</td><td>${note}</td></tr>`;
-        document.getElementById(category === "منزلي" ? "homeTable" :
-                                category === "تجاري" ? "businessTable" :
-                                "industryTable").innerHTML += row;
-        document.getElementById('expenseAmount').value = "";
-        document.getElementById('note').value = "";
-        updateUI();
-        saveData();
+    signupBtn.addEventListener("click", async () => {
+      const email = loginEmailInput.value.trim();
+      const pass = loginPasswordInput.value;
+      if(!email || !pass){ alert("أدخل البريد وكلمة المرور لإنشاء الحساب."); return; }
+      try{
+        const cred = await createUserWithEmailAndPassword(auth,email,pass);
+        const uid = cred.user.uid;
+        const code = generateCode();
+        await setDoc(doc(db,"users",uid),{
+          email,
+          name:"مستخدم جديد",
+          balance:0.00,
+          photoURL:"https://i.imgur.com/placeholder.png",
+          code,
+          createdAt: serverTimestamp()
+        });
+        alert("تم إنشاء الحساب بنجاح.");
+      }catch(e){ alert("خطأ أثناء إنشاء الحساب: "+e.message); }
+    });
+
+    onAuthStateChanged(auth, user => {
+      if(user){
+        authCard.classList.add("hidden");
+        topBar.classList.remove("hidden");
+
+        const userRef = doc(db,"users",user.uid);
+        onSnapshot(userRef, snap => {
+          if(snap.exists()){
+            const data = snap.data();
+            topProfileImg.src = data.photoURL || "https://i.imgur.com/placeholder.png";
+            topProfileName.textContent = data.name || user.email;
+            topProfileCode.textContent = data.code || "------";
+            displayBalance.textContent = (Number(data.balance)||0).toFixed(2);
+            senderNameInput.value = data.name || user.email;
+          }
+        });
+
+        if(user.email === adminEmail){
+          adminCard.classList.remove("hidden");
+          userCard.classList.add("hidden");
+          const q = query(collection(db,"transfers"),orderBy("createdAt","desc"));
+          onSnapshot(q,snap => {
+            adminTransfersTbody.innerHTML = "";
+            snap.forEach(docu=>{
+              const t = docu.data();
+              const date = t.createdAt? new Date(t.createdAt.seconds*1000).toLocaleString():"";
+              adminTransfersTbody.innerHTML += `
+                <tr>
+                  <td>${escapeHtml(t.senderEmail||t.sender)}</td>
+                  <td>${escapeHtml(t.receiverName)}</td>
+                  <td>${escapeHtml(t.location)}</td>
+                  <td>${escapeHtml(t.city)}</td>
+                  <td>${escapeHtml(t.area)}</td>
+                  <td>${Number(t.amount).toFixed(2)}</td>
+                  <td>${statusLabel(t.status)}</td>
+                  <td>
+                    ${t.status==="قيد المراجعة"?`<button onclick="approveTransfer('${docu.id}')">قبول</button>
+                    <button onclick="rejectTransfer('${docu.id}')">رفض</button>`:"-"}
+                  </td>
+                  <td>${date}</td>
+                </tr>
+              `;
+            });
+          });
+        } else {
+          userCard.classList.remove("hidden");
+          adminCard.classList.add("hidden");
+          const q = query(collection(db,"transfers"),where("senderUid","==",user.uid),orderBy("createdAt","desc"));
+          onSnapshot(q,snap=>{
+            userTransfersTbody.innerHTML="";
+            snap.forEach(docu=>{
+              const t = docu.data();
+              const date = t.createdAt? new Date(t.createdAt.seconds*1000).toLocaleString():"";
+              userTransfersTbody.innerHTML+=`
+                <tr>
+                  <td>${escapeHtml(t.receiverName)}</td>
+                  <td>${escapeHtml(t.location)}</td>
+                  <td>${escapeHtml(t.city)}</td>
+                  <td>${escapeHtml(t.area)}</td>
+                  <td>${Number(t.amount).toFixed(2)}</td>
+                  <td>${statusLabel(t.status)}</td>
+                  <td>${date}</td>
+                </tr>
+              `;
+            });
+          });
+        }
+
       } else {
-        alert("الرصيد غير كافٍ أو المبلغ غير صحيح.");
+        authCard.classList.remove("hidden");
+        userCard.classList.add("hidden");
+        adminCard.classList.add("hidden");
+        topBar.classList.add("hidden");
       }
+    });
+
+    transferForm.addEventListener("submit", async e=>{
+      e.preventDefault();
+      const user = auth.currentUser;
+      if(!user) return alert("يجب تسجيل الدخول أولاً.");
+      const receiverName = document.getElementById("receiverName").value.trim();
+      const location = document.getElementById("location").value;
+      const city = document.getElementById("city").value.trim();
+      const area = document.getElementById("area").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+      if(!receiverName||!city||!area||isNaN(amount)||amount<=0) return alert("أكمل جميع الحقول بشكل صحيح.");
+
+      const userRef = doc(db,"users",user.uid);
+      try{
+        await runTransaction(db, async tx=>{
+          const userSnap = await tx.get(userRef);
+          if(!userSnap.exists()) throw new Error("ملف المستخدم غير موجود.");
+          const userData = userSnap.data();
+          const balance = Number(userData.balance)||0;
+          if(balance<amount) throw new Error("رصيدك غير كافٍ لطلب هذه الحوالة.");
+          tx.update(userRef,{ balance: +(balance-amount).toFixed(2)});
+          const transfersCol = collection(db,"transfers");
+          tx.set(doc(transfersCol),{
+            senderUid:user.uid,
+            senderEmail:user.email,
+            senderName:userData.name||"",
+            receiverName,
+            location,
+            city,
+            area,
+            amount: +(amount.toFixed(2)),
+            status:"قيد المراجعة",
+            createdAt: serverTimestamp()
+          });
+        });
+        alert("تم إرسال طلب الحوالة بنجاح ✅ (تم خصم المبلغ من رصيدك)");
+        transferForm.reset();
+      } catch(e){ alert("خطأ أثناء إرسال الحوالة: "+e.message); }
+    });
+
+    window.approveTransfer = async function(id){
+      const ref = doc(db,"transfers",id);
+      try{ await updateDoc(ref,{status:"مقبولة",processedAt: serverTimestamp()}); alert("تمت الموافقة على الحوالة."); }catch(e){ alert("خطأ عند الموافقة: "+e.message);}
     }
 
-    function showConfirmBox() {
-      document.getElementById("confirmBox").style.display = "flex";
+    window.rejectTransfer = async function(id){
+      const ref = doc(db,"transfers",id);
+      try{
+        await runTransaction(db, async tx=>{
+          const transferSnap = await tx.get(ref);
+          if(!transferSnap.exists()) throw new Error("التحويل غير موجود.");
+          const transfer = transferSnap.data();
+          if(transfer.status!=="قيد المراجعة") throw new Error("لا يمكن رفض تحويل ليس بحالة قيد المراجعة.");
+          const senderRef = doc(db,"users",transfer.senderUid);
+          const senderSnap = await tx.get(senderRef);
+          if(!senderSnap.exists()) throw new Error("مستخدم المرسل غير موجود.");
+          const senderData = senderSnap.data();
+          const oldBal = Number(senderData.balance)||0;
+          tx.update(senderRef,{balance: +(oldBal+Number(transfer.amount)).toFixed(2)});
+          tx.update(ref,{status:"مرفوضة",processedAt: serverTimestamp()});
+        });
+        alert("تم رفض الحوالة وتمت إعادة المبلغ للمستخدم.");
+      }catch(e){ alert("خطأ عند الرفض/الإعادة: "+e.message);}
     }
 
-    function hideConfirmBox() {
-      document.getElementById("confirmBox").style.display = "none";
-    }
+    function generateCode(){ const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; let code=""; for(let i=0;i<8;i++) code+=chars.charAt(Math.floor(Math.random()*chars.length)); return code; }
+    function statusLabel(s){ if(!s) return""; if(s==="قيد المراجعة") return`<span class="status-pending">${s}</span>`; if(s==="مقبولة") return`<span class="status-approved">${s}</span>`; if(s==="مرفوضة") return`<span class="status-rejected">${s}</span>`; return s; }
+    function escapeHtml(u){ if(u===undefined||u===null) return""; return String(u).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
 
-    function clearAll() {
-      localStorage.removeItem("accountData");
-      location.reload();
-    }
-
-    loadData();
-    updateUI();
+    document.getElementById("viewMyTransfersBtn").addEventListener("click",()=>{
+      window.scrollTo({top:document.getElementById("userTransfers").getBoundingClientRect().top + window.scrollY - 80,behavior:"smooth"});
+    });
   </script>
-
 </body>
 </html>
